@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>КолБраузер v3.0</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="lock-screen hidden" id="lock-screen">
+    <div class="modal-card">
+      <img class="lock-avatar" id="lock-avatar" src="./assets/avatar.svg" alt="Аватар" />
+      <h2>КолБраузер v3.0 заблокирован</h2>
+      <p id="lock-subtitle">Введите мастер-пароль</p>
+      <input type="password" id="lock-password-input" placeholder="Мастер-пароль..." autocomplete="current-password" />
+      <p class="error-text hidden" id="lock-error">Неверный пароль</p>
+      <button class="primary-btn" id="lock-unlock-btn">Войти</button>
+    </div>
+  </div>
+
+  <header class="top-bar">
+    <button class="nav-btn" id="btn-toggle-vertical" title="Вертикальные вкладки">▥</button>
+    <div class="tabs-container" id="tabs-container">
+      <button class="new-tab-btn" id="new-tab-btn" title="Новая вкладка (Ctrl+T)">+</button>
+    </div>
+    <button class="nav-btn" id="btn-reopen-tab" title="Восстановить вкладку (Ctrl+Shift+T)">↺</button>
+    <div class="user-profile-badge" id="profile-trigger" title="Профиль">
+      <span id="header-username">Гость</span>
+      <img id="header-avatar" src="./assets/avatar.svg" alt="Аватар" />
+    </div>
+  </header>
+
+  <nav class="nav-bar">
+    <button class="nav-btn" id="btn-back" title="Назад">←</button>
+    <button class="nav-btn" id="btn-forward" title="Вперёд">→</button>
+    <button class="nav-btn" id="btn-reload" title="Обновить">↻</button>
+    <button class="nav-btn" id="btn-home" title="Домой">⌂</button>
+
+    <div class="address-wrapper">
+      <span id="security-icon">🔒</span>
+      <input type="text" id="address-bar" placeholder="Поиск (@g/@ya/@ddg), URL или Ctrl+K..." autocomplete="off" />
+      <button class="bookmark-star" id="btn-bookmark" title="Закладка">☆</button>
+    </div>
+
+    <button class="nav-btn" id="btn-cmd" title="Палитра команд (Ctrl+K)">⌘</button>
+    <button class="nav-btn" id="btn-ai" title="AI-саммари и перевод">✨</button>
+    <button class="nav-btn" id="btn-tts" title="Озвучка страницы">🔊</button>
+    <button class="nav-btn" id="btn-qr" title="QR-код и P2P">📱</button>
+    <button class="nav-btn" id="btn-find" title="Поиск по странице">🔎</button>
+    <button class="nav-btn" id="btn-private" title="Приватная вкладка">🕵️</button>
+    <button class="nav-btn" id="btn-passwords" title="Пароли и 2FA">🔑</button>
+    <button class="nav-btn" id="btn-history" title="История">🕒</button>
+    <button class="nav-btn" id="btn-settings" title="Настройки">⚙️</button>
+    <button class="nav-btn" id="btn-theme" title="Тема">🌓</button>
+  </nav>
+
+  <div class="find-bar hidden" id="find-bar">
+    <input type="text" id="find-input" placeholder="Найти на странице..." />
+    <span class="hint-text" id="find-count">0 совпадений</span>
+    <button class="secondary-btn" id="find-close">✕</button>
+  </div>
+
+  <div class="bookmarks-bar" id="bookmarks-bar"></div>
+
+  <div class="workspace">
+    <main class="viewport-container" id="viewport-container"></main>
+    <aside class="side-drawer hidden" id="side-drawer">
+      <div class="modal-header">
+        <h3 id="drawer-title">Инструменты v3.0</h3>
+        <button class="close-modal" id="drawer-close">✕</button>
+      </div>
+      <div id="drawer-body"></div>
+    </aside>
+  </div>
+
+  <button class="scroll-top-btn" id="btn-scroll-top" title="Наверх">↑</button>
+
+  <div class="modal-overlay hidden" id="onboarding-modal">
+    <div class="modal-card">
+      <h2>Добро пожаловать в КолБраузер v3.0</h2>
+      <input type="text" id="onboarding-name" placeholder="Ваше имя..." maxlength="24" />
+      <label class="file-upload-btn">
+        Загрузить свою аватарку
+        <input type="file" id="onboarding-avatar-file" accept="image/*" hidden />
+      </label>
+      <button class="primary-btn" id="onboarding-submit">Начать</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay hidden" id="profile-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Профиль</h3>
+        <button class="close-modal" data-close="profile-modal">✕</button>
+      </div>
+      <div class="profile-preview">
+        <img id="modal-avatar-preview" src="./assets/avatar.svg" alt="Аватар" />
+        <input type="text" id="edit-username" maxlength="24" />
+      </div>
+      <label class="file-upload-btn">
+        Загрузить фото
+        <input type="file" id="profile-avatar-file" accept="image/*" hidden />
+      </label>
+      <button class="primary-btn" id="save-profile-btn">Сохранить</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay hidden" id="settings-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>⚙️ Настройки v3.0</h3>
+        <button class="close-modal" data-close="settings-modal">✕</button>
+      </div>
+      <div class="setting-block">
+        <label>Поисковик</label>
+        <select id="search-engine-select">
+          <option value="google">Google</option>
+          <option value="yandex">Яндекс</option>
+          <option value="duckduckgo">DuckDuckGo</option>
+          <option value="bing">Bing</option>
+        </select>
+      </div>
+      <div class="setting-block">
+        <label>Профиль питания</label>
+        <select id="power-profile-select">
+          <option value="balance">Баланс</option>
+          <option value="eco">Эко (экономия RAM/CPU)</option>
+          <option value="turbo">Турбо</option>
+        </select>
+      </div>
+      <div class="setting-block">
+        <label>Ночной фильтр (кельвины: <span id="night-k-label">6500K</span>)</label>
+        <input type="range" id="night-filter-range" min="3200" max="6500" step="100" value="6500" />
+      </div>
+      <div class="setting-block">
+        <label><input type="checkbox" id="https-only-toggle" /> HTTPS-Only</label>
+        <label><input type="checkbox" id="tracker-block-toggle" /> Блокировка трекеров и UTM</label>
+        <label><input type="checkbox" id="webrtc-guard-toggle" /> Защита WebRTC</label>
+        <label><input type="checkbox" id="doh-toggle" /> DNS over HTTPS (DoH)</label>
+        <label><input type="checkbox" id="anti-clickbait-toggle" /> Анти-кликбейт фильтр</label>
+      </div>
+      <div class="setting-block">
+        <label>Мастер-пароль (PBKDF2)</label>
+        <input type="password" id="new-browser-password" placeholder="Новый пароль..." />
+        <button class="primary-btn" id="set-browser-password-btn">Сохранить пароль</button>
+      </div>
+      <div class="modal-actions">
+        <button class="secondary-btn" id="btn-export-vault">Экспорт JSON</button>
+        <label class="secondary-btn" style="cursor:pointer">
+          Импорт JSON <input type="file" id="input-import-vault" accept=".json" hidden />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay hidden" id="passwords-modal">
+    <div class="modal-card wide-modal">
+      <div class="modal-header">
+        <h3>🔑 Пароли, генератор и 2FA</h3>
+        <button class="close-modal" data-close="passwords-modal">✕</button>
+      </div>
+      <div class="add-password-form">
+        <input type="text" id="pw-site" placeholder="Сайт" />
+        <input type="text" id="pw-login" placeholder="Логин" />
+        <input type="password" id="pw-secret" placeholder="Пароль" />
+        <button class="secondary-btn" id="pw-generate">🎲</button>
+        <button class="primary-btn" id="pw-add-btn">Сохранить</button>
+      </div>
+      <div id="passwords-list" class="list-box"></div>
+      <hr class="sep" />
+      <div class="add-password-form">
+        <input type="text" id="totp-label" placeholder="Метка 2FA" />
+        <input type="text" id="totp-secret" placeholder="Base32 ключ" />
+        <button class="primary-btn" id="totp-add-btn">Добавить 2FA</button>
+      </div>
+      <div id="totp-list" class="list-box"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay hidden" id="history-modal">
+    <div class="modal-card wide-modal">
+      <div class="modal-header">
+        <h3>🕒 История</h3>
+        <div>
+          <button class="danger-btn" id="clear-history-btn">Очистить</button>
+          <button class="close-modal" data-close="history-modal">✕</button>
+        </div>
+      </div>
+      <input type="text" id="history-search" placeholder="Поиск по истории..." />
+      <div id="history-list" class="list-box"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
