@@ -1,0 +1,7 @@
+{
+  "appId": "com.kolbrowser.app",
+  "appName": "КолБраузер",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": true }
+}
