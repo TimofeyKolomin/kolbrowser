@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>КолБраузер</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="lock-screen hidden" id="lock-screen">
+    <div class="modal-card">
+      <img class="lock-avatar" id="lock-avatar" src="" alt="Аватар" />
+      <h2>КолБраузер заблокирован</h2>
+      <p id="lock-subtitle">Введите пароль для входа</p>
+      <input type="password" id="lock-password-input" placeholder="Пароль браузера..." autocomplete="current-password" />
+      <p class="error-text hidden" id="lock-error">Неверный пароль</p>
+      <button class="primary-btn" id="lock-unlock-btn">Войти</button>
+    </div>
+  </div>
+
+  <header class="top-bar">
+    <div class="tabs-container" id="tabs-container">
+      <button class="new-tab-btn" id="new-tab-btn" title="Новая вкладка">+</button>
+    </div>
+
+    <div class="user-profile-badge" id="profile-trigger" title="Профиль и настройки">
+      <span id="header-username">Гость</span>
+      <img id="header-avatar" src="" alt="Аватар" />
+    </div>
+  </header>
+
+  <nav class="nav-bar">
+    <button class="nav-btn" id="btn-back" title="Назад">←</button>
+    <button class="nav-btn" id="btn-forward" title="Вперёд">→</button>
+    <button class="nav-btn" id="btn-reload" title="Обновить">↻</button>
+    <button class="nav-btn" id="btn-home" title="Домашняя страница">⌂</button>
+
+    <div class="address-wrapper">
+      <span class="lock-icon" id="security-icon">🔒</span>
+      <input type="text" id="address-bar" placeholder="Поиск в Google или URL..." autocomplete="off" />
+      <button class="bookmark-star" id="btn-bookmark" title="Добавить в закладки">☆</button>
+    </div>
+
+    <button class="nav-btn" id="btn-passwords" title="Менеджер паролей">🔑</button>
+    <button class="nav-btn" id="btn-history" title="История">🕒</button>
+    <button class="nav-btn" id="btn-settings" title="Настройки">⚙️</button>
+    <button class="nav-btn" id="btn-theme" title="Сменить тему">🌓</button>
+  </nav>
+
+  <div class="bookmarks-bar" id="bookmarks-bar"></div>
+  <main class="viewport-container" id="viewport-container"></main>
+
+  <div class="modal-overlay hidden" id="onboarding-modal">
+    <div class="modal-card">
+      <h2>Добро пожаловать в КолБраузер!</h2>
+      <p>Укажите ваше имя и выберите аватарку:</p>
+      <input type="text" id="onboarding-name" placeholder="Ваше имя..." maxlength="24" />
+      <div class="avatar-grid" id="onboarding-avatars"></div>
+      <label class="file-upload-btn">
+        Загрузить свою аватарку
+        <input type="file" id="onboarding-avatar-file" accept="image/*" hidden />
+      </label>
+      <button class="primary-btn" id="onboarding-submit">Начать работу</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay hidden" id="profile-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Профиль КолБраузера</h3>
+        <button class="close-modal" data-close="profile-modal">✕</button>
+      </div>
+      <div class="profile-preview">
+        <img id="modal-avatar-preview" src="" alt="Аватар" />
+        <input type="text" id="edit-username" placeholder="Имя пользователя" maxlength="24" />
+      </div>
+      <div class="avatar-grid" id="profile-avatars"></div>
+      <label class="file-upload-btn">
+        Загрузить фото с устройства
+        <input type="file" id="profile-avatar-file" accept="image/*" hidden />
+      </label>
+      <div class="modal-actions">
+        <button class="secondary-btn" id="open-settings-from-profile">⚙️ Настройки</button>
+        <button class="primary-btn" id="save-profile-btn">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay hidden" id="settings-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>⚙️ Настройки КолБраузер</h3>
+        <button class="close-modal" data-close="settings-modal">✕</button>
+      </div>
+
+      <div class="setting-block">
+        <label for="search-engine-select">Поисковая система по умолчанию</label>
+        <select id="search-engine-select">
+          <option value="google">Google</option>
+          <option value="yandex">Яндекс</option>
+          <option value="duckduckgo">DuckDuckGo</option>
+          <option value="bing">Bing</option>
+        </select>
+      </div>
+
+      <div class="setting-block">
+        <label>Пароль на вход в браузер</label>
+        <p class="hint-text" id="browser-lock-status">Защита паролем выключена</p>
+        <input type="password" id="new-browser-password" placeholder="Новый пароль браузера..." autocomplete="new-password" />
+        <div class="modal-actions">
+          <button class="primary-btn" id="set-browser-password-btn">Сохранить пароль</button>
+          <button class="danger-btn hidden" id="remove-browser-password-btn">Отключить</button>
+        </div>
+      </div>
+
+      <div class="setting-block">
+        <label>Резервная копия (пароли, закладки, профиль)</label>
+        <div class="modal-actions">
+          <button class="secondary-btn" id="btn-export-vault">Экспорт JSON</button>
+          <label class="secondary-btn" style="cursor:pointer">
+            Импорт JSON
+            <input type="file" id="input-import-vault" accept=".json" hidden />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay hidden" id="passwords-modal">
+    <div class="modal-card wide-modal">
+      <div class="modal-header">
+        <h3>🔑 Хранилище паролей</h3>
+        <button class="close-modal" data-close="passwords-modal">✕</button>
+      </div>
+      <div class="add-password-form">
+        <input type="text" id="pw-site" placeholder="Сайт (например, github.com)" />
+        <input type="text" id="pw-login" placeholder="Логин или Email" />
+        <input type="password" id="pw-secret" placeholder="Пароль" />
+        <button class="secondary-btn" id="pw-generate" title="Сгенерировать пароль">🎲</button>
+        <button class="primary-btn" id="pw-add-btn">Сохранить</button>
+      </div>
+      <div class="passwords-list" id="passwords-list"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay hidden" id="history-modal">
+    <div class="modal-card wide-modal">
+      <div class="modal-header">
+        <h3>🕒 История просмотров</h3>
+        <div>
+          <button class="danger-btn" id="clear-history-btn">Очистить</button>
+          <button class="close-modal" data-close="history-modal">✕</button>
+        </div>
+      </div>
+      <div class="history-list" id="history-list"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
